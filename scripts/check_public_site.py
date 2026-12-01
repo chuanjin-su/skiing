@@ -21,7 +21,6 @@ catalog = read_public_data("ski-data/resorts.json")
 expected = {
     ".nojekyll",
     "index.html",
-    "favicon.svg",
     "ski-data/resorts.json",
     "vendor/CMUSansSerif.woff2",
     "vendor/CMUSansSerif-Bold.woff2",

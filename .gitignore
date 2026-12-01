@@ -1,0 +1,14 @@
+/node_modules/
+/dist/
+/public/ski-data/
+/data/*
+/notes/
+/notes.*
+.env*
+*.slopes
+!/data/*.slopes
+GPS.csv
+RawGPS.csv
+Metadata.xml
+__pycache__/
+.DS_Store

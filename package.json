@@ -1,0 +1,16 @@
+{
+  "name": "ski-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "python3 scripts/build-data.py",
+    "dev": "npm run generate && vite",
+    "build": "npm run generate && npm run build:site",
+    "build:site": "vite build && python3 scripts/check_public_site.py dist",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}

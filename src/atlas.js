@@ -265,7 +265,10 @@ async function showSlice() {
   sliceStatus.hidden = false;
   $("slice-controls").hidden = true;
   try {
-    const { TerrainSlice, loadTerrain } = await import("./terrain-slice.js");
+    const [{ TerrainSlice }, { loadTerrain }] = await Promise.all([
+      import("./terrain-slice.js"),
+      import("./elevation.js"),
+    ]);
     const terrain = await loadTerrain(resort);
     if (sliceRequested !== resort || selectedResort !== resort || !raised) return;
     slice ??= new TerrainSlice($("slice-canvas"));

@@ -5,10 +5,6 @@ import {
 } from "./vendor/three.module.min.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 
-const TILE_SIZE = 256;
-const EARTH_CIRCUMFERENCE = 40075016.7;
-const DEM_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/";
-const terrains = new Map();
 const radians = Math.PI / 180;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
@@ -17,11 +13,6 @@ const smooth = (low, high, value) => {
   return t * t * (3 - 2 * t);
 };
 
-function mercator([lon, lat]) {
-  const latitude = clamp(lat, -85.05112878, 85.05112878) * radians;
-  return [(lon + 180) / 360, (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2];
-}
-
 function makeCanvas(width, height) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -29,91 +20,11 @@ function makeCanvas(width, height) {
   return canvas;
 }
 
-async function loadElevationTile(z, x, y) {
-  const response = await fetch(DEM_URL + z + "/" + x + "/" + y + ".png");
-  if (!response.ok) throw new Error("Elevation tile HTTP " + response.status);
-  const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: "none" });
-  const canvas = makeCanvas(TILE_SIZE, TILE_SIZE);
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  context.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  return context.getImageData(0, 0, TILE_SIZE, TILE_SIZE).data;
-}
-
-async function sampleTerrain(bounds) {
-  const [west, south] = mercator(bounds[0]);
-  const [east, north] = mercator(bounds[1]);
-  const latitude = (bounds[0][1] + bounds[1][1]) / 2;
-  const metersPerWorld = EARTH_CIRCUMFERENCE * Math.cos(latitude * radians);
-  const margin = Math.max(east - west, south - north, 1800 / metersPerWorld) * 0.13;
-  const x0 = Math.max(0, west - margin);
-  const y0 = Math.max(0, north - margin);
-  const spanX = Math.min(1, east + margin) - x0;
-  const spanY = Math.min(1, south + margin) - y0;
-  const span = Math.max(spanX, spanY);
-  const zoom = clamp(Math.floor(Math.log2(3 / span)), 0, 14);
-  const scale = TILE_SIZE * 2 ** zoom;
-  const left = Math.floor(x0 * scale / TILE_SIZE);
-  const top = Math.floor(y0 * scale / TILE_SIZE);
-  const right = Math.min(2 ** zoom - 1, Math.floor((x0 + spanX) * scale / TILE_SIZE));
-  const bottom = Math.min(2 ** zoom - 1, Math.floor((y0 + spanY) * scale / TILE_SIZE));
-  const stride = (right - left + 1) * TILE_SIZE;
-  const rows = (bottom - top + 1) * TILE_SIZE;
-  const elevation = new Float32Array(stride * rows);
-  const requests = [];
-
-  for (let y = top; y <= bottom; y++) {
-    for (let x = left; x <= right; x++) {
-      requests.push(loadElevationTile(zoom, x, y).then((rgba) => {
-        for (let tileY = 0; tileY < TILE_SIZE; tileY++) {
-          const offset = ((y - top) * TILE_SIZE + tileY) * stride + (x - left) * TILE_SIZE;
-          for (let tileX = 0; tileX < TILE_SIZE; tileX++) {
-            const index = (tileY * TILE_SIZE + tileX) * 4;
-            elevation[offset + tileX] = rgba[index] * 256 + rgba[index + 1] + rgba[index + 2] / 256 - 32768;
-          }
-        }
-      }));
-    }
-  }
-  await Promise.all(requests);
-
-  const heightAt = (u, v) => {
-    const x = clamp((x0 + u * spanX) * scale - left * TILE_SIZE - 0.5, 0, stride - 1.001);
-    const y = clamp((y0 + v * spanY) * scale - top * TILE_SIZE - 0.5, 0, rows - 1.001);
-    const xi = Math.floor(x);
-    const yi = Math.floor(y);
-    const i = yi * stride + xi;
-    return mix(mix(elevation[i], elevation[i + 1], x - xi),
-      mix(elevation[i + stride], elevation[i + stride + 1], x - xi), y - yi);
-  };
-  return {
-    widthM: spanX * metersPerWorld,
-    depthM: spanY * metersPerWorld,
-    heightAt,
-    project(coordinates) {
-      const [x, y] = mercator(coordinates);
-      return [(x - x0) / spanX, (y - y0) / spanY];
-    },
-  };
-}
-
-export function loadTerrain(resort) {
-  if (!terrains.has(resort.id)) {
-    terrains.set(resort.id, sampleTerrain(resort.bounds).catch((error) => {
-      terrains.delete(resort.id);
-      throw error;
-    }));
-  }
-  return terrains.get(resort.id);
-}
-
-function reliefTexture(terrain, min, max) {
+function reliefImage(terrain, min, max) {
   const longest = Math.max(terrain.widthM, terrain.depthM);
   const width = Math.max(2, Math.round(784 * terrain.widthM / longest));
   const height = Math.max(2, Math.round(784 * terrain.depthM / longest));
-  const canvas = makeCanvas(width, height);
-  const context = canvas.getContext("2d");
-  const image = context.createImageData(width, height);
+  const image = new ImageData(width, height);
   const heights = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -139,8 +50,7 @@ function reliefTexture(terrain, min, max) {
       image.data[i * 4 + 3] = 255;
     }
   }
-  context.putImageData(image, 0, 0);
-  return canvas;
+  return image;
 }
 
 function createCutMaterial() {
@@ -215,8 +125,8 @@ function softShadow(width, depth, y) {
   return mesh;
 }
 
-function compositeHeat(context, width, height, terrain, heat) {
-  if (!heat.length) return;
+function compositeHeat(image, terrain, heat) {
+  const { width, height } = image;
   const density = new Float32Array(width * height);
   const sigma = Math.max(1.3, 19 * width / terrain.widthM);
   const radius = Math.ceil(sigma * 2.8);
@@ -232,7 +142,6 @@ function compositeHeat(context, width, height, terrain, heat) {
     }
   }
 
-  const image = context.getImageData(0, 0, width, height);
   const low = [255, 194, 89];
   const orange = [240, 87, 55];
   const red = [166, 29, 61];
@@ -248,7 +157,6 @@ function compositeHeat(context, width, height, terrain, heat) {
       image.data[j] = mix(image.data[j], mix(a[channel], b[channel], ratio), opacity);
     }
   }
-  context.putImageData(image, 0, 0);
 }
 
 function drawLifts(context, width, height, terrain, lifts) {
@@ -344,7 +252,7 @@ export class TerrainSlice {
     const base = -0.55;
     const maxHeight = (max - min) * scale * exaggeration;
 
-    this.relief = reliefTexture(terrain, min, max);
+    this.relief = reliefImage(terrain, min, max);
     this.texture = new CanvasTexture(makeCanvas(this.relief.width, this.relief.height));
     this.texture.colorSpace = SRGBColorSpace;
     this.texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -372,10 +280,14 @@ export class TerrainSlice {
 
   setActivity(heat, lifts) {
     const { image } = this.texture;
-    const context = image.getContext("2d", { willReadFrequently: true });
+    const context = image.getContext("2d");
     const { width, height } = image;
-    context.drawImage(this.relief, 0, 0);
-    compositeHeat(context, width, height, this.terrain, heat);
+    let surface = this.relief;
+    if (heat.length) {
+      surface = new ImageData(this.relief.data.slice(), width, height);
+      compositeHeat(surface, this.terrain, heat);
+    }
+    context.putImageData(surface, 0, 0);
     drawLifts(context, width, height, this.terrain, lifts);
     this.texture.needsUpdate = true;
     this.render();

@@ -25,6 +25,7 @@ expected = {
     "ski-data/resorts.json",
     "vendor/CMUSansSerif.woff2",
     "vendor/CMUSansSerif-Bold.woff2",
+    "vendor/bundled-dependencies.LICENSE.md",
     "vendor/cmu-fonts.LICENSE",
     "vendor/fiord.json",
     "vendor/fiord-upstream.LICENSE",

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A personal ski journal with a map of visited resorts and downhill runs on 3D terrain.">
+  <meta name="theme-color" content="#fdfdfd">
+  <title>Ski Atlas</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
+  <script defer src="./vendor/maplibre-gl.js"></script>
+  <script type="module" crossorigin src="./assets/index-JTl6siue.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BhQfX4nw.css">
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <h1>Ski Atlas</h1>
+    <div class="header-controls control-group">
+      <div class="control-group unit-controls" id="unit-controls" role="group" aria-label="Measurement units">
+        <span class="control-label" aria-hidden="true">Units</span>
+        <button type="button" data-unit="metric" aria-pressed="true" title="Kilometers and meters">SI</button>
+        <button type="button" data-unit="imperial" aria-pressed="false" title="Miles and feet">Imperial</button>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <span aria-hidden="true">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="explorer" aria-label="Ski map and resort records">
+      <div class="map-card">
+        <div class="map-header">
+          <div>
+            <h2 id="map-title">Resort map</h2>
+            <p id="map-subtitle">Western United States</p>
+          </div>
+          <div class="map-actions control-group" hidden>
+            <div class="season-control">
+              <label for="season" class="control-label">Season</label>
+              <div class="select-wrap">
+                <select id="season" disabled><option value="">All seasons</option></select>
+                <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+              </div>
+            </div>
+            <div class="control-group" role="group" aria-label="Map view">
+              <button type="button" id="flat" aria-pressed="false">2D</button>
+              <button type="button" id="raised" aria-pressed="true">3D</button>
+            </div>
+            <button type="button" id="overview">All resorts</button>
+          </div>
+        </div>
+        <div class="map-frame" aria-labelledby="map-title">
+          <div id="map"></div>
+          <div id="terrain-slice" hidden>
+            <div id="slice-canvas"></div>
+            <p id="slice-status" class="map-status" role="status">Loading terrain…</p>
+            <div id="slice-controls" class="slice-controls" role="group" aria-label="Terrain controls" hidden>
+              <button type="button" id="slice-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="slice-zoom-out" aria-label="Zoom out">−</button>
+              <button type="button" id="slice-reset" title="Reset terrain view" aria-label="Reset terrain view">
+                <svg class="icon" aria-hidden="true"><use href="#fit"/></svg>
+              </button>
+            </div>
+            <a class="slice-credit" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain</a>
+          </div>
+          <p id="map-status" class="map-status" role="status">Loading map…</p>
+          <button type="button" id="recenter" class="recenter" title="Fit map to records" aria-label="Fit map to records" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#fit"/></svg>
+          </button>
+          <div id="resort-legend" class="legend"><span class="legend-dot"></span> Visited resort</div>
+        </div>
+      </div>
+
+      <aside class="resort-panel" aria-label="Resorts and skiing totals">
+        <section id="resort-detail" class="resort-detail" aria-labelledby="detail-title" hidden>
+          <div class="detail-heading">
+            <h2 id="detail-title"></h2>
+            <p id="detail-region"></p>
+          </div>
+          <p id="detail-status" class="detail-status" role="status" hidden></p>
+          <dl id="detail-stats" class="metrics"></dl>
+        </section>
+        <section class="resort-index" aria-labelledby="resort-list-title">
+          <h2 id="resort-list-title">Visited resorts</h2>
+          <ul id="resort-list" class="resort-list" aria-labelledby="resort-list-title"></ul>
+        </section>
+        <dl id="summary" class="metrics" aria-label="All-time skiing totals">
+          <div><dt>Resorts visited</dt><dd id="total-resorts">–</dd></div>
+          <div><dt>Ski days</dt><dd id="total-days">–</dd></div>
+          <div><dt>Downhill runs</dt><dd id="total-runs">–</dd></div>
+          <div><dt>Vertical descent</dt><dd id="total-descent">–</dd></div>
+        </dl>
+      </aside>
+  </main>
+  <noscript>This atlas needs JavaScript to display the map and ski records.</noscript>
+</body>
+</html>

@@ -96,7 +96,7 @@ function buildMapStyle(style, dark = false) {
     attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen terrain</a>',
   };
   style.sources["atlas-shade"] = { ...dem };
-  style.sources[heatSource] = { type: "geojson", data: emptyGeoJSON, maxzoom: 16 };
+  style.sources[heatSource] = { type: "geojson", data: emptyGeoJSON, maxzoom: 18 };
   style.sources[liftSource] = { type: "geojson", data: emptyGeoJSON };
   if (!dark) {
     const background = style.layers.find((layer) => layer.id === "background");
@@ -140,9 +140,10 @@ function buildMapStyle(style, dark = false) {
     source: heatSource,
     paint: {
       "heatmap-weight": ["get", "weight"],
-      "heatmap-intensity": 0.47,
+      "heatmap-intensity": 0.35,
       "heatmap-opacity": 0.93,
-      "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 12, 8, 13, 10, 14, 14, 15, 19, 16, 30, 17.5, 54],
+      // Double the radius each close-up zoom level to keep a consistent ground distance.
+      "heatmap-radius": ["interpolate", ["exponential", 2], ["zoom"], 10, 4, 12, 7, 13, 9, 14, 12, 15, 18, 18, 144],
       "heatmap-color": [
         "interpolate", ["linear"], ["heatmap-density"],
         0, "rgba(255, 217, 135, 0)",

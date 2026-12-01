@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CELL_METERS = 25
+CELL_METERS = 12.5
 METERS_PER_DEGREE = 111_320
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S %z"
 RESORT_LABELS = {
@@ -59,7 +59,7 @@ def action_points(points, timestamps, action):
 
 
 def run_cells(points, origin):
-    """Return each 25-m cell crossed by this run once, independent of GPS sample rate."""
+    """Return each grid cell crossed by this run once, independent of GPS sample rate."""
     origin_lon, origin_lat, x_scale = origin
     cells = set()
     for (previous_time, previous_lon, previous_lat), (time, lon, lat) in zip(points, points[1:]):

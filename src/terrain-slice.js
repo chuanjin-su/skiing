@@ -6,6 +6,7 @@ import {
 import { OrbitControls } from "./vendor/OrbitControls.js";
 
 const radians = Math.PI / 180;
+const textureResolution = 2048;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const smooth = (low, high, value) => {
@@ -22,8 +23,8 @@ function makeCanvas(width, height) {
 
 function reliefImage(terrain, min, max) {
   const longest = Math.max(terrain.widthM, terrain.depthM);
-  const width = Math.max(2, Math.round(784 * terrain.widthM / longest));
-  const height = Math.max(2, Math.round(784 * terrain.depthM / longest));
+  const width = Math.max(2, Math.round(textureResolution * terrain.widthM / longest));
+  const height = Math.max(2, Math.round(textureResolution * terrain.depthM / longest));
   const image = new ImageData(width, height);
   const heights = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
@@ -128,16 +129,26 @@ function softShadow(width, depth, y) {
 function compositeHeat(image, terrain, heat) {
   const { width, height } = image;
   const density = new Float32Array(width * height);
-  const sigma = Math.max(1.3, 19 * width / terrain.widthM);
+  const sigma = Math.max(1.3, 12.5 * width / terrain.widthM);
   const radius = Math.ceil(sigma * 2.8);
+  const decay = -1 / (2 * sigma * sigma);
+  const horizontalWeight = new Float32Array(2 * radius + 2);
   for (const { geometry, properties } of heat) {
     const [u, v] = terrain.project(geometry.coordinates);
     const cx = u * (width - 1);
     const cy = v * (height - 1);
-    for (let y = Math.max(0, Math.floor(cy) - radius); y <= Math.min(height - 1, Math.ceil(cy) + radius); y++) {
-      for (let x = Math.max(0, Math.floor(cx) - radius); x <= Math.min(width - 1, Math.ceil(cx) + radius); x++) {
-        const distance = (x - cx) ** 2 + (y - cy) ** 2;
-        density[y * width + x] += properties.weight * Math.exp(-distance / (2 * sigma * sigma));
+    const left = Math.max(0, Math.floor(cx) - radius);
+    const right = Math.min(width - 1, Math.ceil(cx) + radius);
+    for (let x = left; x <= right; x++) {
+      horizontalWeight[x - left] = Math.exp(decay * (x - cx) ** 2);
+    }
+    const top = Math.max(0, Math.floor(cy) - radius);
+    const bottom = Math.min(height - 1, Math.ceil(cy) + radius);
+    for (let y = top; y <= bottom; y++) {
+      const row = y * width;
+      const verticalWeight = 0.75 * properties.weight * Math.exp(decay * (y - cy) ** 2);
+      for (let x = left; x <= right; x++) {
+        density[row + x] += verticalWeight * horizontalWeight[x - left];
       }
     }
   }
@@ -173,17 +184,18 @@ function drawLifts(context, width, height, terrain, lifts) {
   }
   context.lineCap = "round";
   context.lineJoin = "round";
-  context.lineWidth = 7.1;
+  const lineScale = Math.max(width, height) / 784;
+  context.lineWidth = 7.1 * lineScale;
   context.strokeStyle = "#f2faf3da";
   context.stroke();
-  context.lineWidth = 4.1;
+  context.lineWidth = 4.1 * lineScale;
   context.strokeStyle = "#25333f";
   context.stroke();
 }
 
 function frameSteps(count) {
   const positions = [];
-  for (let i = 0; i < count - 1; i += 8) positions.push(i);
+  for (let i = 0; i < count - 1; i += 16) positions.push(i);
   return [...positions, count - 1];
 }
 
@@ -237,16 +249,19 @@ export class TerrainSlice {
     const scale = 10 / Math.max(terrain.widthM, terrain.depthM);
     const width = terrain.widthM * scale;
     const depth = terrain.depthM * scale;
-    const columns = Math.max(3, Math.round(width * 16) + 1);
-    const rows = Math.max(3, Math.round(depth * 16) + 1);
+    const columns = Math.max(3, Math.round(width * 32) + 1);
+    const rows = Math.max(3, Math.round(depth * 32) + 1);
     const surface = new PlaneGeometry(width, depth, columns - 1, rows - 1).rotateX(-Math.PI / 2);
     const vertices = surface.getAttribute("position");
     const heights = new Float32Array(vertices.count);
+    let min = Infinity;
+    let max = -Infinity;
     for (let i = 0; i < vertices.count; i++) {
-      heights[i] = terrain.heightAt((i % columns) / (columns - 1), Math.floor(i / columns) / (rows - 1));
+      const height = terrain.heightAt((i % columns) / (columns - 1), Math.floor(i / columns) / (rows - 1));
+      heights[i] = height;
+      min = Math.min(min, height);
+      max = Math.max(max, height);
     }
-    const min = Math.min(...heights);
-    const max = Math.max(...heights);
     const exaggeration = 1.58;
     for (const [i, height] of heights.entries()) vertices.setY(i, (height - min) * scale * exaggeration);
     const base = -0.55;

@@ -41,7 +41,7 @@ async function sampleTerrain(bounds) {
   const spanX = Math.min(1, east + margin) - x0;
   const spanY = Math.min(1, south + margin) - y0;
   const span = Math.max(spanX, spanY);
-  const zoom = clamp(Math.floor(Math.log2(3 / span)), 0, 14);
+  const zoom = clamp(Math.floor(Math.log2(5 / span)), 0, 14);
   const scale = TILE_SIZE * 2 ** zoom;
   const left = Math.floor(x0 * scale / TILE_SIZE);
   const top = Math.floor(y0 * scale / TILE_SIZE);

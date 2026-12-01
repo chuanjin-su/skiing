@@ -22,7 +22,7 @@ Add Slopes `.slopes` exports directly to `data/` and keep the earlier exports th
 
 Each export is a ZIP archive containing `Metadata.xml`, `GPS.csv`, and `RawGPS.csv`. The converter uses the metadata's activity and resort IDs, local time-zone offset, session totals, and downhill run and lift intervals. The processed GPS file has no header. Its first columns are Unix timestamp in seconds, latitude, and longitude. The converter ignores duplicate activity IDs and counts distinct local ski days within each resort and season. Seasons run from July 1 through June 30.
 
-The heatmap counts one pass per run per approximately 25 m grid cell. It uses points inside the recorded downhill intervals, skips gaps over 30 seconds and implausible jumps, and samples between valid points so uneven GPS logging intervals have less effect. Color represents relative density within the active resort and season selection. The vertical and distance totals use the summary fields provided by Slopes.
+The heatmap counts one pass per run per approximately 12.5 m grid cell. It uses points inside the recorded downhill intervals, skips gaps over 30 seconds and implausible jumps, and samples between valid points so uneven GPS logging intervals have less effect. Color represents relative density within the active resort and season selection. The vertical and distance totals use the summary fields provided by Slopes.
 
 Lift routes come from GPS intervals tagged as lift rides in Slopes. The importer skips repeated GPS samples before checking for gaps, then simplifies the paths and uses a representative trace for repeat rides on a recognized lift. The 3D slice uses bare-earth elevation with stylized winter shading.
 

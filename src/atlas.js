@@ -35,7 +35,9 @@ const resortFiles = new Map();
 const seasonSelect = $("season");
 const unitButtons = $("unit-controls").querySelectorAll("button[data-unit]");
 const themeButton = $("theme-toggle");
-const mapActions = document.querySelector(".map-actions");
+const mapHeader = $("map-header");
+const mapTitle = $("map-title");
+const mapFrame = $("map-frame");
 const sliceElement = $("terrain-slice");
 const sliceStatus = $("slice-status");
 
@@ -403,10 +405,9 @@ function setDetailStatus(message) {
 
 function renderSelection() {
   const resort = selectedResort;
-  $("map-title").textContent = resort ? resort.displayName : "Resort map";
-  $("map-subtitle").hidden = !!resort;
-  $("map").setAttribute("aria-label", resort ? resort.displayName + " map" : "Map of visited ski resorts");
-  mapActions.hidden = !resort;
+  mapTitle.textContent = resort?.displayName ?? "";
+  mapHeader.hidden = !resort;
+  mapFrame.setAttribute("aria-label", resort ? resort.displayName + " map" : "Map of visited ski resorts");
   $("resort-legend").hidden = !!resort;
   $("resort-detail").hidden = !resort;
   $("resort-list-title").textContent = resort ? "Switch resort" : "Visited resorts";
@@ -432,7 +433,7 @@ async function selectResort(resort, source) {
   activeBounds = null;
   raised = true;
   renderSelection();
-  if (source === "keyboard marker") $("map-title").focus({ preventScroll: true });
+  if (source === "keyboard marker") mapTitle.focus({ preventScroll: true });
   if (source === "list" && stackedLayout.matches) {
     document.querySelector(".map-card").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth" });
   }
@@ -465,9 +466,8 @@ async function selectResort(resort, source) {
 
 $("overview").addEventListener("click", () => {
   selectResort(null);
-  $("map-title").focus({ preventScroll: true });
+  mapFrame.focus({ preventScroll: true });
 });
-$("map-title").tabIndex = -1;
 $("recenter").addEventListener("click", () => fitMap());
 $("slice-reset").addEventListener("click", () => slice?.reset());
 $("slice-zoom-in").addEventListener("click", () => slice?.zoomBy(1.22));

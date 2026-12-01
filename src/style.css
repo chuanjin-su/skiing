@@ -145,7 +145,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, #map-title:focus-vi
   border-bottom: 1px solid var(--line);
 }
 .map-header h2, .resort-panel h2 { font-size: 1.05rem; line-height: 1.2; }
-.map-header p, .detail-heading p { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
+.detail-heading p { margin-top: .25rem; color: var(--muted); font-size: .875rem; }
 .map-actions { gap: .45rem .65rem; }
 .season-control { display: flex; align-items: center; gap: .2rem; }
 .season-control .control-label { margin-right: .2rem; }

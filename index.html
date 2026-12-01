@@ -33,12 +33,9 @@
 
   <main class="explorer" aria-label="Ski map and resort records">
       <div class="map-card">
-        <div class="map-header">
-          <div>
-            <h2 id="map-title">Resort map</h2>
-            <p id="map-subtitle">Western United States</p>
-          </div>
-          <div class="map-actions control-group" hidden>
+        <div class="map-header" id="map-header" hidden>
+          <h2 id="map-title" tabindex="-1"></h2>
+          <div class="map-actions control-group">
             <div class="season-control">
               <label for="season" class="control-label">Season</label>
               <div class="select-wrap">
@@ -53,7 +50,7 @@
             <button type="button" id="overview">All resorts</button>
           </div>
         </div>
-        <div class="map-frame" aria-labelledby="map-title">
+        <div class="map-frame" id="map-frame" role="group" aria-label="Map of visited ski resorts" tabindex="-1">
           <div id="map"></div>
           <div id="terrain-slice" hidden>
             <div id="slice-canvas"></div>

@@ -8,8 +8,8 @@
   <title>Ski Atlas</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
   <script defer src="./vendor/maplibre-gl.js"></script>
-  <script type="module" crossorigin src="./assets/index-DYYmyLRa.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BhQfX4nw.css">
+  <script type="module" crossorigin src="./assets/index-CnzgimuN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B7kQW9Ra.css">
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,12 +33,9 @@
 
   <main class="explorer" aria-label="Ski map and resort records">
       <div class="map-card">
-        <div class="map-header">
-          <div>
-            <h2 id="map-title">Resort map</h2>
-            <p id="map-subtitle">Western United States</p>
-          </div>
-          <div class="map-actions control-group" hidden>
+        <div class="map-header" id="map-header" hidden>
+          <h2 id="map-title" tabindex="-1"></h2>
+          <div class="map-actions control-group">
             <div class="season-control">
               <label for="season" class="control-label">Season</label>
               <div class="select-wrap">
@@ -53,7 +50,7 @@
             <button type="button" id="overview">All resorts</button>
           </div>
         </div>
-        <div class="map-frame" aria-labelledby="map-title">
+        <div class="map-frame" id="map-frame" role="group" aria-label="Map of visited ski resorts" tabindex="-1">
           <div id="map"></div>
           <div id="terrain-slice" hidden>
             <div id="slice-canvas"></div>
